@@ -1,0 +1,247 @@
+Build a complete, production-ready web application for managing the "Association of Algerian Muslim Scholars – Ksar El Abtal" with Quran schools, groups, student management, Quran progress tracking, tuition subscriptions, payments, attendance, and advanced role-based permissions.
+
+The application must support Arabic RTL layout, responsive design, modern UI/UX dashboards, and connect to a real MongoDB Atlas database (not just local).
+Deliver the project as a ready-to-run GitHub repo with /frontend and /backend folders, setup instructions, .env.example, and initial database seeding for Surahs.
+
+⚡ Tech Stack
+
+Frontend: React (Next.js preferred) + TailwindCSS + Axios + React Query/Context API.
+
+Backend: Node.js + Express + Mongoose + JWT authentication + bcrypt.
+
+Database: MongoDB Atlas (cloud).
+
+Deployment:
+
+Frontend → Vercel or Netlify.
+
+Backend → Render / Railway / Dockerized VPS.
+
+Database → MongoDB Atlas.
+
+Other: PDF generation (pdfkit), Excel export (xlsx), File uploads (Multer + Cloud storage).
+
+⚡ Deliverables
+
+Full functional project files (frontend + backend).
+
+MongoDB Atlas connection configured (via .env).
+
+Deployment-ready code with Docker support (optional).
+
+Step-by-step GitHub project structure prepared.
+
+Initial Surah data seeded into MongoDB.
+
+Improved UI/UX: clean, responsive, RTL Arabic-first, intuitive dashboards.
+
+Documentation in README.md.
+
+1. User Roles & Permissions
+1. Association President (Super Admin)
+
+Full access across all schools.
+
+Can create schools & assign directors.
+
+Defines subscription fees (Monthly & 3-Months).
+
+Views all schools: groups, students, payments, attendance.
+
+Can manage students (edit/reactivate/deactivate).
+
+Upload/manage student PDF files.
+
+2. School Director
+
+Manages only their school.
+
+Create/manage teachers.
+
+Views/edits students, groups, and payments.
+
+Tracks attendance & Quran progress.
+
+3. Teacher
+
+Manages only assigned groups/students.
+
+Registers new students.
+
+Records attendance (✔️/❌).
+
+Records Quran progress.
+
+Can edit/update student data and upload PDFs.
+
+4. Student (optional limited role)
+
+Log in to view personal progress, payments, and attendance only.
+
+2. Student Management
+
+Registration form fields:
+
+First name, Last name, Father’s name, National ID/Driver’s license number, Father’s phone, Grade level, DOB, Place of birth, Profile photo (optional).
+
+Auto-generate unique student ID.
+
+Status: Active / Not Active (store inactive_date).
+
+Profile page includes: personal info, Quran history, attendance history, payment history, attached files.
+
+Bulk list of students with filters (Active / Not Active / All).
+
+3. School & Group Management
+
+President: creates schools & assigns directors.
+
+Director: manages teachers, groups, and students in their school.
+
+Groups (Fouj): created by teachers, with:
+
+Name
+
+Teacher
+
+Schedule (days & times)
+
+Assigned students
+
+4. Teaching & Quran Progress
+
+Preloaded database with 114 Surahs and verse counts.
+
+Progress entry fields: Surah, verse range, type (Memorization / Revision / Tajweed / Other), notes.
+
+Students’ Quran progress history + % completion charts.
+
+5. Attendance Tracking
+
+Per group, with checkboxes for each student.
+
+“Mark all present/absent” option.
+
+Data saved: Student, Group, Teacher, Date, Status.
+
+Reports: absences per student, group, school, or across all schools.
+
+6. Tuition & Payment Management
+
+President sets fees: Monthly & 3-Months.
+
+Payment tracking: amount, method (Cash/Transfer), status (Paid/Pending/Overdue).
+
+Auto-generate PDF receipts.
+
+Global payment reports.
+
+Automatic reminders (Email/SMS/WhatsApp placeholders).
+
+7. Dashboards
+
+Teacher Dashboard: groups, students, attendance, Quran progress.
+
+Director Dashboard: teachers, groups, payments, attendance, student summaries.
+
+President Dashboard:
+
+Overview of schools (groups, students).
+
+Global stats (Active/Inactive students).
+
+Payments across schools.
+
+Quran progress statistics.
+
+Absence statistics.
+
+8. Database Schema (MongoDB Collections)
+
+Users: { id, name, email, password, role }
+
+Schools: { id, name, location, director_id }
+
+Teachers: { id, user_id, school_id }
+
+Groups: { id, name, teacher_id, school_id, schedule_days, schedule_times }
+
+Students: { id, first_name, last_name, father_name, national_id, father_phone, grade_level, dob, place_of_birth, photo_url, group_id, school_id, status, inactive_date }
+
+StudentFiles: { id, student_id, file_url, file_type, uploaded_at }
+
+QuranSurahs: { id, name, total_verses }
+
+ProgressLogs: { id, student_id, teacher_id, surah_id, start_verse, end_verse, activity_type, notes, date }
+
+Attendance: { id, student_id, group_id, teacher_id, date, status }
+
+Payments: { id, student_id, amount, method, date, status, subscription_type, receipt_url }
+
+9. Extra Features
+
+Multi-language: Arabic RTL (default), English/French optional.
+
+Export reports (PDF/Excel).
+
+Backup & restore functionality.
+
+Secure authentication & role-based access.
+
+Cloud-ready deployment.
+
+10. GitHub Project Structure
+project-root/
+│
+├── frontend/                  # React (Next.js) app
+│   ├── public/                # Static assets
+│   ├── src/
+│   │   ├── components/        # Shared UI components
+│   │   ├── pages/             # App routes
+│   │   ├── services/          # API calls
+│   │   ├── hooks/             # React hooks
+│   │   ├── context/           # Auth & global state
+│   │   └── styles/            # Tailwind/SCSS
+│   ├── package.json
+│   └── README.md
+│
+├── backend/                   # Node.js (Express) API
+│   ├── src/
+│   │   ├── config/            # DB connection, env
+│   │   ├── controllers/       # Business logic
+│   │   ├── models/            # Mongoose schemas
+│   │   ├── routes/            # API endpoints
+│   │   ├── middleware/        # Auth, validation
+│   │   ├── utils/             # Helpers
+│   │   └── server.js          # Entry point
+│   ├── package.json
+│   └── README.md
+│
+├── docs/                      # Documentation & diagrams
+├── .env.example               # Example env variables
+├── docker-compose.yml         # Optional Docker setup
+├── README.md                  # Main setup instructions
+└── LICENSE
+
+11. Example .env.example
+# Backend
+PORT=5000
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/quran_schools
+JWT_SECRET=your_jwt_secret_key
+CLOUD_STORAGE_KEY=your_key_if_used
+
+# Frontend
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+
+12. Initial MongoDB Seed (Quran Surahs JSON)
+[
+  { "id": 1, "name": "Al-Fatiha", "total_verses": 7 },
+  { "id": 2, "name": "Al-Baqara", "total_verses": 286 },
+  { "id": 3, "name": "Aal-E-Imran", "total_verses": 200 },
+  { "id": 4, "name": "An-Nisa", "total_verses": 176 },
+  ...
+  { "id": 114, "name": "An-Nas", "total_verses": 6 }
+]
+
+
+🔹 This final system is a centralized Quran school management platform for the association, built with React + Next.js + Tailwind + Node.js + Express + MongoDB Atlas, with real database integration, GitHub-ready structure, modern UI/UX, and role-based dashboards.
