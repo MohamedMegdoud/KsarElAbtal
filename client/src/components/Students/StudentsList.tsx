@@ -1,0 +1,248 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { StudentRegistrationModal } from "./StudentRegistrationModal";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Search, Filter } from "lucide-react";
+
+export const StudentsList = () => {
+  const { user } = useAuth();
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [schoolFilter, setSchoolFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+
+  const { data: studentsData, isLoading } = useQuery({
+    queryKey: ["/api/students", { search, status: statusFilter, schoolId: schoolFilter, page, limit: 20 }],
+  });
+
+  const { data: schools } = useQuery({
+    queryKey: ["/api/schools"],
+    enabled: user?.role === "president",
+  });
+
+  const students = studentsData?.students || [];
+  const totalPages = studentsData?.totalPages || 1;
+
+  const getStatusBadge = (status: string) => {
+    return status === "active" ? (
+      <Badge className="bg-primary text-primary-foreground" data-testid="status-active">
+        نشط
+      </Badge>
+    ) : (
+      <Badge variant="secondary" data-testid="status-inactive">
+        غير نشط
+      </Badge>
+    );
+  };
+
+  const canCreateStudent = ["president", "director", "teacher"].includes(user?.role || "");
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4" data-testid="students-loading">
+        <Card>
+          <CardHeader>
+            <div className="animate-pulse">
+              <div className="h-6 bg-muted rounded w-1/4 mb-2"></div>
+              <div className="h-4 bg-muted rounded w-1/2"></div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="h-12 bg-muted rounded"></div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" data-testid="students-list">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>إدارة الطلاب</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                عرض وإدارة الطلاب المسجلين
+              </p>
+            </div>
+            {canCreateStudent && (
+              <Button
+                onClick={() => setShowRegistrationModal(true)}
+                data-testid="button-add-student"
+              >
+                <Plus className="w-4 h-4 ml-2" />
+                إضافة طالب
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="relative flex-1">
+              <Search className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="البحث عن طالب..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pr-10"
+                data-testid="input-search"
+              />
+            </div>
+            
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-40" data-testid="select-status-filter">
+                <SelectValue placeholder="الحالة" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">جميع الحالات</SelectItem>
+                <SelectItem value="active">نشط</SelectItem>
+                <SelectItem value="inactive">غير نشط</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {user?.role === "president" && schools && (
+              <Select value={schoolFilter} onValueChange={setSchoolFilter}>
+                <SelectTrigger className="w-48" data-testid="select-school-filter">
+                  <SelectValue placeholder="المدرسة" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">جميع المدارس</SelectItem>
+                  {schools.map((school: any) => (
+                    <SelectItem key={school.id} value={school.id}>
+                      {school.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+
+          {/* Students Table */}
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-right">رقم الطالب</TableHead>
+                  <TableHead className="text-right">الاسم</TableHead>
+                  <TableHead className="text-right">اسم الأب</TableHead>
+                  <TableHead className="text-right">المدرسة</TableHead>
+                  <TableHead className="text-right">المستوى</TableHead>
+                  <TableHead className="text-right">الحالة</TableHead>
+                  <TableHead className="text-right">تاريخ التسجيل</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {students.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8" data-testid="no-students">
+                      <div className="flex flex-col items-center gap-2">
+                        <Filter className="w-8 h-8 text-muted-foreground" />
+                        <p className="text-muted-foreground">لا توجد نتائج</p>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  students.map((student: any) => (
+                    <TableRow key={student.id} data-testid={`student-row-${student.id}`}>
+                      <TableCell className="font-medium" data-testid="student-id">
+                        {student.studentId}
+                      </TableCell>
+                      <TableCell data-testid="student-name">
+                        {student.firstName} {student.lastName}
+                      </TableCell>
+                      <TableCell data-testid="father-name">
+                        {student.fatherName}
+                      </TableCell>
+                      <TableCell data-testid="school-name">
+                        {student.schoolId?.name || "غير محدد"}
+                      </TableCell>
+                      <TableCell data-testid="grade-level">
+                        {student.gradeLevel === "primary" && "ابتدائي"}
+                        {student.gradeLevel === "middle" && "متوسط"}
+                        {student.gradeLevel === "secondary" && "ثانوي"}
+                        {student.gradeLevel === "university" && "جامعي"}
+                        {student.gradeLevel === "pre-school" && "ما قبل المدرسة"}
+                      </TableCell>
+                      <TableCell>
+                        {getStatusBadge(student.status)}
+                      </TableCell>
+                      <TableCell data-testid="created-date">
+                        {new Date(student.createdAt).toLocaleDateString("ar-DZ")}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between mt-6">
+              <p className="text-sm text-muted-foreground">
+                صفحة {page} من {totalPages}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage(Math.max(1, page - 1))}
+                  disabled={page === 1}
+                  data-testid="button-prev-page"
+                >
+                  السابق
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage(Math.min(totalPages, page + 1))}
+                  disabled={page === totalPages}
+                  data-testid="button-next-page"
+                >
+                  التالي
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <StudentRegistrationModal
+        open={showRegistrationModal}
+        onOpenChange={setShowRegistrationModal}
+        onSuccess={() => {
+          // Refresh students list would happen automatically due to query invalidation
+        }}
+      />
+    </div>
+  );
+};
