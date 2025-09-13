@@ -41,8 +41,8 @@ export const StudentsList = () => {
     enabled: user?.role === "president",
   });
 
-  const students = studentsData?.students || [];
-  const totalPages = studentsData?.totalPages || 1;
+  const students = (studentsData as any)?.students || [];
+  const totalPages = (studentsData as any)?.totalPages || 1;
 
   const getStatusBadge = (status: string) => {
     return status === "active" ? (
@@ -129,15 +129,15 @@ export const StudentsList = () => {
               </SelectContent>
             </Select>
 
-            {user?.role === "president" && schools && (
+            {user?.role === "president" && schools && Array.isArray(schools) && (
               <Select value={schoolFilter} onValueChange={setSchoolFilter}>
                 <SelectTrigger className="w-48" data-testid="select-school-filter">
                   <SelectValue placeholder="المدرسة" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">جميع المدارس</SelectItem>
-                  {schools.map((school: any) => (
-                    <SelectItem key={school.id} value={school.id}>
+                  {(schools as any[]).map((school: any) => (
+                    <SelectItem key={school.id || school._id} value={school.id || school._id}>
                       {school.name}
                     </SelectItem>
                   ))}
