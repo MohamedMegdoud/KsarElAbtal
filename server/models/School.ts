@@ -12,26 +12,38 @@ const schoolSchema = new Schema<ISchool>({
     trim: true,
     minlength: 2,
   },
-  location: {
+  description: {
+    type: String,
+    required: false,
+    trim: true,
+  },
+  address: {
     type: String,
     required: true,
     trim: true,
     minlength: 2,
   },
+  phone: {
+    type: String,
+    required: false,
+    trim: true,
+  },
   directorId: {
     type: String,
-    required: true,
+    required: false, // Made optional for initial creation
     ref: "User",
   },
   monthlyFee: {
     type: Number,
     required: true,
     min: 0,
+    default: 100,
   },
   quarterlyFee: {
     type: Number,
     required: true,
     min: 0,
+    default: 300,
   },
 }, {
   timestamps: true,

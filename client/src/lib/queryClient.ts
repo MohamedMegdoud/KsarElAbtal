@@ -12,9 +12,20 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  const token = localStorage.getItem("auth_token");
+  const headers: Record<string, string> = {};
+  
+  if (data) {
+    headers["Content-Type"] = "application/json";
+  }
+  
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -29,7 +40,41 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
+    const token = localStorage.getItem("auth_token");
+    const headers: Record<string, string> = {};
+    
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    // Build URL properly from queryKey
+    const pathSegments: string[] = [];
+    const searchParams = new URLSearchParams();
+    
+    for (const segment of queryKey) {
+      if (typeof segment === 'string' || typeof segment === 'number') {
+        // Add string/number segments to the path
+        pathSegments.push(encodeURIComponent(segment.toString()));
+      } else if (typeof segment === 'object' && segment !== null) {
+        // Convert object segments to search parameters
+        Object.entries(segment as Record<string, any>).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== '') {
+            searchParams.set(key, String(value));
+          }
+        });
+      }
+    }
+    
+    // Join path segments with '/' and ensure leading slash
+    let url = '/' + pathSegments.join('/').replace(/^\/+/, '');
+    
+    // Append search parameters if any
+    if (searchParams.toString()) {
+      url += '?' + searchParams.toString();
+    }
+
+    const res = await fetch(url, {
+      headers,
       credentials: "include",
     });
 

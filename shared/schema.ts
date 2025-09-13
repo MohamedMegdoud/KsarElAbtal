@@ -22,10 +22,12 @@ export type User = InsertUser & {
 // School Types
 export const insertSchoolSchema = z.object({
   name: z.string().min(2),
-  location: z.string().min(2),
-  directorId: z.string(),
-  monthlyFee: z.number().positive(),
-  quarterlyFee: z.number().positive(),
+  description: z.string().optional(),
+  address: z.string().min(2),
+  phone: z.string().optional(),
+  directorId: z.string().optional(), // Made optional for initial creation
+  monthlyFee: z.number().positive().default(100),
+  quarterlyFee: z.number().positive().default(300),
 });
 
 export type InsertSchool = z.infer<typeof insertSchoolSchema>;

@@ -94,32 +94,41 @@ export const createSchool = async (req: AuthenticatedRequest, res: Response): Pr
       return;
     }
 
+    // Defensive sanitization: remove empty directorId before validation
+    if (req.body.directorId === "" || req.body.directorId == null) {
+      delete req.body.directorId;
+    }
+    
     const validatedData = insertSchoolSchema.parse(req.body);
 
-    // Validate director exists and has director role
-    const director = await User.findById(validatedData.directorId);
-    if (!director) {
-      res.status(400).json({ message: "Invalid director ID" });
-      return;
-    }
+    // Validate director exists and has director role (if provided)
+    if (validatedData.directorId) {
+      const director = await User.findById(validatedData.directorId);
+      if (!director) {
+        res.status(400).json({ message: "Invalid director ID" });
+        return;
+      }
 
-    if (director.role !== "director") {
-      res.status(400).json({ message: "User must have director role" });
-      return;
-    }
+      if (director.role !== "director") {
+        res.status(400).json({ message: "User must have director role" });
+        return;
+      }
 
-    // Check if director is already assigned to another school
-    const existingSchool = await School.findOne({ directorId: validatedData.directorId });
-    if (existingSchool) {
-      res.status(400).json({ message: "Director is already assigned to another school" });
-      return;
+      // Check if director is already assigned to another school
+      const existingSchool = await School.findOne({ directorId: validatedData.directorId });
+      if (existingSchool) {
+        res.status(400).json({ message: "Director is already assigned to another school" });
+        return;
+      }
     }
 
     const school = new School(validatedData);
     await school.save();
 
-    // Update director's schoolId
-    await User.findByIdAndUpdate(validatedData.directorId, { schoolId: school._id.toString() });
+    // Update director's schoolId (if director was assigned)
+    if (validatedData.directorId) {
+      await User.findByIdAndUpdate(validatedData.directorId, { schoolId: school._id.toString() });
+    }
 
     const populatedSchool = await School.findById(school._id)
       .populate("directorId", "name username email");
