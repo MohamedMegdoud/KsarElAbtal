@@ -64,11 +64,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Payment routes
   app.get("/api/payments", authenticateToken, paymentsController.getPayments);
+  app.get("/api/payments/stats", authenticateToken, paymentsController.getPaymentStats);
   app.get("/api/payments/:id", authenticateToken, paymentsController.getPayment);
   app.post("/api/payments", authenticateToken, requireRole(["president", "director", "teacher"]), paymentsController.createPayment);
   app.put("/api/payments/:id", authenticateToken, requireRole(["president", "director", "teacher"]), paymentsController.updatePayment);
   app.delete("/api/payments/:id", authenticateToken, requireRole(["president"]), paymentsController.deletePayment);
-  app.get("/api/payments/stats", authenticateToken, paymentsController.getPaymentStats);
 
   // Progress routes
   app.get("/api/progress", authenticateToken, progressController.getProgress);
