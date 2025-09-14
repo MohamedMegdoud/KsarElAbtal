@@ -3,18 +3,21 @@ import { User } from "../models/User";
 import { Teacher } from "../models/Teacher";
 import { School } from "../models/School";
 import { generateToken } from "../middleware/auth";
-import { insertUserSchema } from "@shared/schema";
+import { insertUserSchema, loginSchema } from "@shared/schema";
+import type { AuthenticatedRequest } from "../middleware/auth";
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { username, password } = req.body;
+    const { identifier, password } = loginSchema.parse(req.body);
 
-    if (!username || !password) {
-      res.status(400).json({ message: "Username and password are required" });
-      return;
-    }
-
-    const user = await User.findOne({ username });
+    // Try to find user by email or username
+    const user = await User.findOne({
+      $or: [
+        { email: identifier.toLowerCase() },
+        { username: identifier }
+      ]
+    });
+    
     if (!user || !(await user.comparePassword(password))) {
       res.status(401).json({ message: "Invalid credentials" });
       return;
@@ -40,15 +43,35 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-export const register = async (req: Request, res: Response): Promise<void> => {
+export const register = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
+    // Only presidents and directors can create users
+    const { user: currentUser } = req;
+    if (!currentUser || (currentUser.role !== "president" && currentUser.role !== "director")) {
+      res.status(403).json({ message: "Access denied. Only presidents and directors can create users." });
+      return;
+    }
+
     const validatedData = insertUserSchema.parse(req.body);
 
-    // Check if username already exists
-    const existingUser = await User.findOne({ username: validatedData.username });
+    // Check if username or email already exists
+    const existingUser = await User.findOne({
+      $or: [
+        { username: validatedData.username },
+        { email: validatedData.email.toLowerCase() }
+      ]
+    });
     if (existingUser) {
-      res.status(400).json({ message: "Username already exists" });
+      res.status(400).json({ message: "Username or email already exists" });
       return;
+    }
+
+    // Directors can only create users for their own school
+    if (currentUser.role === "director" && validatedData.role === "teacher") {
+      if (validatedData.schoolId !== currentUser.schoolId) {
+        res.status(403).json({ message: "Directors can only create teachers for their own school" });
+        return;
+      }
     }
 
     // Validate school exists if role requires it
@@ -83,9 +106,9 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       token,
       user: user.toJSON(),
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Registration error:", error);
-    if (error.name === "ZodError") {
+    if (error?.name === "ZodError") {
       res.status(400).json({ message: "Validation error", errors: error.errors });
     } else {
       res.status(500).json({ message: "Internal server error" });

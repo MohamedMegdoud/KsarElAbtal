@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Star, Loader2 } from "lucide-react";
 
 const loginSchema = z.object({
-  username: z.string().min(3, "اسم المستخدم يجب أن يحتوي على 3 أحرف على الأقل"),
+  identifier: z.string().min(3, "اسم المستخدم أو البريد الإلكتروني يجب أن يحتوي على 3 أحرف على الأقل"),
   password: z.string().min(6, "كلمة المرور يجب أن تحتوي على 6 أحرف على الأقل"),
 });
 
@@ -33,7 +33,7 @@ export const LoginForm = () => {
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
+      identifier: "",
       password: "",
     },
   });
@@ -41,7 +41,7 @@ export const LoginForm = () => {
   const onSubmit = async (data: LoginFormData) => {
     try {
       setIsSubmitting(true);
-      await login(data.username, data.password);
+      await login(data.identifier, data.password);
       setLocation("/dashboard");
     } catch (error) {
       // Error handling is done in the auth context
@@ -75,16 +75,16 @@ export const LoginForm = () => {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="username"
+                name="identifier"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>اسم المستخدم</FormLabel>
+                    <FormLabel>اسم المستخدم أو البريد الإلكتروني</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        placeholder="أدخل اسم المستخدم"
+                        placeholder="أدخل اسم المستخدم أو البريد الإلكتروني"
                         autoComplete="username"
-                        data-testid="input-username"
+                        data-testid="input-identifier"
                       />
                     </FormControl>
                     <FormMessage />

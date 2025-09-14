@@ -8,9 +8,15 @@ export const insertUserSchema = z.object({
   username: z.string().min(3),
   password: z.string().min(6),
   name: z.string().min(2),
-  email: z.string().email().optional(),
+  email: z.string().email(),
   role: z.enum(userRoles),
   schoolId: z.string().optional(), // For directors and teachers
+});
+
+// Login schema that accepts email or username
+export const loginSchema = z.object({
+  identifier: z.string().min(3), // Can be email or username
+  password: z.string().min(6),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

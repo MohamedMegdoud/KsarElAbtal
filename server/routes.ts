@@ -28,7 +28,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Auth routes (public)
   app.post("/api/auth/login", authController.login);
-  app.post("/api/auth/register", authController.register);
+  app.post("/api/auth/register", authenticateToken, requireRole(["president", "director"]), authController.register);
   app.get("/api/auth/profile", authenticateToken, authController.getProfile);
 
   // Dashboard routes
