@@ -52,6 +52,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // User routes
   app.get("/api/users", authenticateToken, requireRole(["president", "director"]), usersController.getUsers);
+  app.put("/api/users/:id", authenticateToken, requireRole(["president", "director"]), usersController.updateUser);
+  app.delete("/api/users/:id", authenticateToken, requireRole(["president", "director"]), usersController.deleteUser);
 
   // Teacher routes
   app.get("/api/teachers", authenticateToken, teachersController.getTeachers);

@@ -11,6 +11,7 @@ import {
   CreditCard,
   BarChart3,
   Star,
+  UserCog,
 } from "lucide-react";
 
 const navigation = [
@@ -36,6 +37,12 @@ const navigation = [
     name: "المعلمون",
     href: "/teachers",
     icon: GraduationCap,
+    roles: ["president", "director"],
+  },
+  {
+    name: "إدارة المستخدمين",
+    href: "/users",
+    icon: UserCog,
     roles: ["president", "director"],
   },
   {

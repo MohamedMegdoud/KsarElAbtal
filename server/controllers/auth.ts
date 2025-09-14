@@ -66,26 +66,53 @@ export const register = async (req: AuthenticatedRequest, res: Response): Promis
       return;
     }
 
-    // Directors can only create users for their own school
-    if (currentUser.role === "director" && validatedData.role === "teacher") {
+    // Role-based creation restrictions
+    if (currentUser.role === "director") {
+      // Directors can only create teacher accounts
+      if (validatedData.role !== "teacher") {
+        res.status(403).json({ message: "Directors can only create teacher accounts" });
+        return;
+      }
+      
+      // Directors can only create users for their own school
       if (validatedData.schoolId !== currentUser.schoolId) {
         res.status(403).json({ message: "Directors can only create teachers for their own school" });
         return;
       }
     }
+    
+    // Presidents cannot create other presidents
+    if (currentUser.role === "president" && validatedData.role === "president") {
+      res.status(403).json({ message: "Cannot create additional president accounts" });
+      return;
+    }
 
-    // Validate school exists if role requires it
+    // Comprehensive school ID validation
     if (validatedData.role === "director" || validatedData.role === "teacher") {
+      // School ID is required for these roles
       if (!validatedData.schoolId) {
         res.status(400).json({ message: "School ID is required for directors and teachers" });
         return;
       }
 
+      // Validate school exists and is accessible
       const school = await School.findById(validatedData.schoolId);
       if (!school) {
-        res.status(400).json({ message: "Invalid school ID" });
+        res.status(400).json({ message: "Invalid or inaccessible school ID" });
         return;
       }
+      
+      // Directors can only create users for schools they have access to
+      if (currentUser.role === "director" && validatedData.schoolId !== currentUser.schoolId) {
+        res.status(403).json({ message: "Access denied: Cannot assign users to schools outside your management" });
+        return;
+      }
+    }
+    
+    // Ensure president and student roles don't have school assignments
+    if ((validatedData.role === "president" || validatedData.role === "student") && validatedData.schoolId) {
+      res.status(400).json({ message: "School ID should not be provided for president or student roles" });
+      return;
     }
 
     const user = new User(validatedData);
