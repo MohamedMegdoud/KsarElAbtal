@@ -162,7 +162,7 @@ export default function TeachersList() {
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-1">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">إجمالي المعلمين</CardTitle>
@@ -175,6 +175,7 @@ export default function TeachersList() {
           </CardContent>
         </Card>
         
+        {/* TODO: Implement efficient aggregation for these stats
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">إجمالي المجموعات</CardTitle>
@@ -198,6 +199,7 @@ export default function TeachersList() {
             </div>
           </CardContent>
         </Card>
+        */}
       </div>
 
       {/* Filters */}

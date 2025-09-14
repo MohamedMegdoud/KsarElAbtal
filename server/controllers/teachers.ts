@@ -107,8 +107,8 @@ export const getTeacher = async (req: AuthenticatedRequest, res: Response): Prom
       return;
     }
 
-    // Check access permissions
-    if (role !== "president" && teacher.schoolId.toString() !== userSchoolId) {
+    // Check access permissions (fix populated object comparison)
+    if (role !== "president" && (teacher.schoolId as any)._id?.toString() !== userSchoolId) {
       res.status(403).json({ message: "Access denied" });
       return;
     }
@@ -214,7 +214,7 @@ export const updateTeacher = async (req: AuthenticatedRequest, res: Response): P
     const validatedData = partialSchema.parse(req.body);
 
     // If changing school, validate access and update user's schoolId
-    if (validatedData.schoolId && validatedData.schoolId !== teacher.schoolId) {
+    if (validatedData.schoolId && validatedData.schoolId !== teacher.schoolId.toString()) {
       if (role === "director" && validatedData.schoolId !== userSchoolId) {
         res.status(403).json({ message: "Directors can only move teachers to their own school" });
         return;
