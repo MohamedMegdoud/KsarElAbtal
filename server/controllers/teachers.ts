@@ -2,6 +2,7 @@ import type { Response } from "express";
 import type { AuthenticatedRequest } from "../middleware/auth";
 import { Teacher } from "../models/Teacher";
 import { User } from "../models/User";
+import { School } from "../models/School";
 import { Group } from "../models/Group";
 import { Student } from "../models/Student";
 import { insertTeacherSchema } from "@shared/schema";
@@ -9,7 +10,7 @@ import { insertTeacherSchema } from "@shared/schema";
 export const getTeachers = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const { role, schoolId: userSchoolId } = req.user!;
-    const { schoolId } = req.query;
+    const { schoolId, search, page = 1, limit = 20 } = req.query;
 
     let query: any = {};
 
@@ -24,26 +25,68 @@ export const getTeachers = async (req: AuthenticatedRequest, res: Response): Pro
       return;
     }
 
+    // Add database-level search if provided
+    if (search) {
+      const searchRegex = { $regex: search, $options: "i" };
+      
+      // Find matching user IDs (convert ObjectIds to strings)
+      const matchingUserIds = await User.find({
+        $or: [
+          { name: searchRegex },
+          { username: searchRegex },
+          { email: searchRegex }
+        ]
+      }).distinct("_id");
+      const matchingUsers = matchingUserIds.map(String);
+
+      // Find matching school IDs (convert ObjectIds to strings)
+      const matchingSchoolIds = await School.find({
+        name: searchRegex
+      }).distinct("_id");
+      const matchingSchools = matchingSchoolIds.map(String);
+
+      // Add search condition to teacher query
+      query.$or = [
+        { userId: { $in: matchingUsers } },
+        { schoolId: { $in: matchingSchools } }
+      ];
+    }
+
+    // Get total count for pagination
+    const total = await Teacher.countDocuments(query);
+    
+    // Get paginated teachers with database-level pagination
+    const skip = (Number(page) - 1) * Number(limit);
     const teachers = await Teacher.find(query)
       .populate("userId", "name username email")
       .populate("schoolId", "name location")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(Number(limit))
+      .lean();
 
-    // Get additional stats for each teacher
-    const teachersWithStats = await Promise.all(
-      teachers.map(async (teacher) => {
-        const groupCount = await Group.countDocuments({ teacherId: teacher._id });
-        const studentCount = await Student.countDocuments({ groupId: { $in: await Group.find({ teacherId: teacher._id }).distinct("_id") } });
-        
-        return {
-          ...teacher.toJSON(),
-          groupCount,
-          studentCount,
-        };
-      })
-    );
+    // Transform teachers to match frontend expectations (fix ID mapping)
+    const teachersWithStats = teachers.map((teacher: any) => ({
+      ...teacher,
+      id: teacher._id.toString(),
+      userId: {
+        ...teacher.userId,
+        id: teacher.userId._id.toString(),
+      },
+      schoolId: {
+        ...teacher.schoolId,
+        id: teacher.schoolId._id.toString(),
+      },
+      groupCount: 0, // TODO: Implement efficient aggregation later
+      studentCount: 0, // TODO: Implement efficient aggregation later
+    }));
 
-    res.json(teachersWithStats);
+    res.json({
+      teachers: teachersWithStats,
+      total,
+      page: Number(page),
+      totalPages: Math.ceil(total / Number(limit)),
+    });
   } catch (error) {
     console.error("Get teachers error:", error);
     res.status(500).json({ message: "Internal server error" });
