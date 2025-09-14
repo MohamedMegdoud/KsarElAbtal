@@ -47,14 +47,18 @@ export const getQueryFn: <T>(options: {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
-    // Build URL properly from queryKey
-    const pathSegments: string[] = [];
+    // Build URL properly from queryKey - fix encoding issue
+    const [firstSegment, ...remainingSegments] = queryKey;
     const searchParams = new URLSearchParams();
     
-    for (const segment of queryKey) {
+    // Handle the first segment as the base path (don't encode leading slash)
+    let url = typeof firstSegment === 'string' ? firstSegment : '/' + String(firstSegment);
+    
+    // Process remaining segments
+    for (const segment of remainingSegments) {
       if (typeof segment === 'string' || typeof segment === 'number') {
-        // Add string/number segments to the path
-        pathSegments.push(encodeURIComponent(segment.toString()));
+        // Add encoded path segments
+        url += '/' + encodeURIComponent(segment.toString());
       } else if (typeof segment === 'object' && segment !== null) {
         // Convert object segments to search parameters
         Object.entries(segment as Record<string, any>).forEach(([key, value]) => {
@@ -65,8 +69,10 @@ export const getQueryFn: <T>(options: {
       }
     }
     
-    // Join path segments with '/' and ensure leading slash
-    let url = '/' + pathSegments.join('/').replace(/^\/+/, '');
+    // Ensure URL starts with '/'
+    if (!url.startsWith('/')) {
+      url = '/' + url;
+    }
     
     // Append search parameters if any
     if (searchParams.toString()) {

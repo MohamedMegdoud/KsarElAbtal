@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Search, School, Users, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { AddTeacherModal } from "./AddTeacherModal";
+import { EditTeacherModal } from "./EditTeacherModal";
+import { DeleteTeacherDialog } from "./DeleteTeacherDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -56,19 +59,28 @@ interface TeachersResponse {
 }
 
 export default function TeachersList() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const [search, setSearch] = useState("");
   const [schoolFilter, setSchoolFilter] = useState("all");
   const [page, setPage] = useState(1);
+  
+  
+  // Modal state management
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [selectedTeacherId, setSelectedTeacherId] = useState<string | null>(null);
+  const [selectedTeacherName, setSelectedTeacherName] = useState("");
 
   const { data: teachersData, isLoading, error } = useQuery({
     queryKey: ["/api/teachers", { search, schoolId: schoolFilter !== "all" ? schoolFilter : undefined, page, limit: 20 }],
-    enabled: user?.role === "president" || user?.role === "director",
+    enabled: !authLoading && (user?.role === "president" || user?.role === "director"),
   });
+  
 
   const { data: schools } = useQuery({
     queryKey: ["/api/schools"],
-    enabled: user?.role === "president",
+    enabled: !authLoading && user?.role === "president",
   });
 
   const getInitials = (name: string) => {
@@ -95,7 +107,7 @@ export default function TeachersList() {
     );
   };
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -154,7 +166,10 @@ export default function TeachersList() {
           </p>
         </div>
         {(user?.role === "president" || user?.role === "director") && (
-          <Button data-testid="button-add-teacher">
+          <Button 
+            onClick={() => setShowAddModal(true)}
+            data-testid="button-add-teacher"
+          >
             <Plus className="w-4 h-4 ml-2" />
             إضافة معلم
           </Button>
@@ -333,6 +348,11 @@ export default function TeachersList() {
                           <Button 
                             variant="outline" 
                             size="sm"
+                            onClick={() => {
+                              setSelectedTeacherId(teacher.id);
+                              // TODO: Implement view teacher details
+                              console.log("View teacher:", teacher.id);
+                            }}
                             data-testid={`button-view-${teacher.id}`}
                           >
                             عرض
@@ -342,6 +362,10 @@ export default function TeachersList() {
                               <Button 
                                 variant="outline" 
                                 size="sm"
+                                onClick={() => {
+                                  setSelectedTeacherId(teacher.id);
+                                  setShowEditModal(true);
+                                }}
                                 data-testid={`button-edit-${teacher.id}`}
                               >
                                 تعديل
@@ -349,6 +373,11 @@ export default function TeachersList() {
                               <Button 
                                 variant="destructive" 
                                 size="sm"
+                                onClick={() => {
+                                  setSelectedTeacherId(teacher.id);
+                                  setSelectedTeacherName(teacher.userId.name);
+                                  setShowDeleteDialog(true);
+                                }}
                                 data-testid={`button-delete-${teacher.id}`}
                               >
                                 حذف
@@ -396,6 +425,37 @@ export default function TeachersList() {
           )}
         </CardContent>
       </Card>
+
+      {/* Modals */}
+      <AddTeacherModal
+        open={showAddModal}
+        onOpenChange={setShowAddModal}
+        onSuccess={() => {
+          // Refresh the teachers list
+          window.location.reload();
+        }}
+      />
+
+      <EditTeacherModal
+        open={showEditModal}
+        onOpenChange={setShowEditModal}
+        teacherId={selectedTeacherId}
+        onSuccess={() => {
+          // Refresh the teachers list
+          window.location.reload();
+        }}
+      />
+
+      <DeleteTeacherDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        teacherId={selectedTeacherId}
+        teacherName={selectedTeacherName}
+        onSuccess={() => {
+          // Refresh the teachers list
+          window.location.reload();
+        }}
+      />
     </div>
   );
 }

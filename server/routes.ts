@@ -8,6 +8,7 @@ import * as authController from "./controllers/auth";
 import * as studentsController from "./controllers/students";
 import * as schoolsController from "./controllers/schools";
 import * as teachersController from "./controllers/teachers";
+import * as usersController from "./controllers/users";
 import * as attendanceController from "./controllers/attendance";
 import * as paymentsController from "./controllers/payments";
 import * as progressController from "./controllers/progress";
@@ -48,6 +49,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/schools", authenticateToken, requireRole(["president"]), schoolsController.createSchool);
   app.put("/api/schools/:id", authenticateToken, requireRole(["president", "director"]), schoolsController.updateSchool);
   app.delete("/api/schools/:id", authenticateToken, requireRole(["president"]), schoolsController.deleteSchool);
+
+  // User routes
+  app.get("/api/users", authenticateToken, requireRole(["president", "director"]), usersController.getUsers);
 
   // Teacher routes
   app.get("/api/teachers", authenticateToken, teachersController.getTeachers);
