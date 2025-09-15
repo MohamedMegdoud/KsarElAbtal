@@ -22,7 +22,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Filter } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Plus, Search, Filter, MoreHorizontal, Power, PowerOff } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { toast } from "@/hooks/use-toast";
 
 export const StudentsList = () => {
   const { user } = useAuth();
@@ -36,10 +40,12 @@ export const StudentsList = () => {
     queryKey: ["/api/students", { search, status: statusFilter, schoolId: schoolFilter, page, limit: 20 }],
   });
 
-  const { data: schools } = useQuery({
+  const { data: schoolsData } = useQuery<any>({
     queryKey: ["/api/schools"],
     enabled: user?.role === "president",
   });
+
+  const schools = Array.isArray(schoolsData?.schools) ? schoolsData.schools : (schoolsData ?? []);
 
   const students = (studentsData as any)?.students || [];
   const totalPages = (studentsData as any)?.totalPages || 1;
@@ -57,6 +63,36 @@ export const StudentsList = () => {
   };
 
   const canCreateStudent = ["president", "director", "teacher"].includes(user?.role || "");
+  const canManageStudents = ["president", "director"].includes(user?.role || "");
+
+  // Toggle student status mutation
+  const toggleStatusMutation = useMutation({
+    mutationFn: async (studentId: string) => {
+      return apiRequest(`/api/students/${studentId}/toggle-status`, "PATCH");
+    },
+    onSuccess: (data: any, studentId) => {
+      // Invalidate and refetch students list with all filter combinations
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/students"],
+        exact: false 
+      });
+      // Also refetch current query
+      queryClient.refetchQueries({ 
+        queryKey: ["/api/students", { search, status: statusFilter, schoolId: schoolFilter, page, limit: 20 }]
+      });
+      toast({
+        title: "تم تحديث حالة الطالب",
+        description: `تم ${data.status === 'active' ? 'تفعيل' : 'إلغاء تفعيل'} الطالب ${data.firstName || ''} بنجاح`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "خطأ",
+        description: "حدث خطأ أثناء تحديث حالة الطالب",
+        variant: "destructive",
+      });
+    },
+  });
 
   if (isLoading) {
     return (
@@ -129,14 +165,14 @@ export const StudentsList = () => {
               </SelectContent>
             </Select>
 
-            {user?.role === "president" && schools && Array.isArray(schools) && (
+            {user?.role === "president" && schools.length > 0 && (
               <Select value={schoolFilter} onValueChange={setSchoolFilter}>
                 <SelectTrigger className="w-48" data-testid="select-school-filter">
                   <SelectValue placeholder="المدرسة" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">جميع المدارس</SelectItem>
-                  {(schools as any[]).map((school: any) => (
+                  {schools.map((school: any) => (
                     <SelectItem key={school.id || school._id} value={school.id || school._id}>
                       {school.name}
                     </SelectItem>
@@ -158,12 +194,13 @@ export const StudentsList = () => {
                   <TableHead className="text-right">المستوى</TableHead>
                   <TableHead className="text-right">الحالة</TableHead>
                   <TableHead className="text-right">تاريخ التسجيل</TableHead>
+                  {canManageStudents && <TableHead className="text-right">الإجراءات</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {students.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8" data-testid="no-students">
+                    <TableCell colSpan={canManageStudents ? 8 : 7} className="text-center py-8" data-testid="no-students">
                       <div className="flex flex-col items-center gap-2">
                         <Filter className="w-8 h-8 text-muted-foreground" />
                         <p className="text-muted-foreground">لا توجد نتائج</p>
@@ -198,6 +235,41 @@ export const StudentsList = () => {
                       <TableCell data-testid="created-date">
                         {new Date(student.createdAt).toLocaleDateString("ar-DZ")}
                       </TableCell>
+                      {canManageStudents && (
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-8 w-8 p-0"
+                                data-testid={`actions-${student.id}`}
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => toggleStatusMutation.mutate(student.id)}
+                                disabled={toggleStatusMutation.isPending}
+                                data-testid={`toggle-status-${student.id}`}
+                              >
+                                {student.status === "active" ? (
+                                  <>
+                                    <PowerOff className="h-4 w-4 ml-2" />
+                                    إلغاء التفعيل
+                                  </>
+                                ) : (
+                                  <>
+                                    <Power className="h-4 w-4 ml-2" />
+                                    تفعيل
+                                  </>
+                                )}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))
                 )}

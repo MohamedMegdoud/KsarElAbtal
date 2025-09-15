@@ -218,9 +218,13 @@ export const toggleStudentStatus = async (req: AuthenticatedRequest, res: Respon
       return;
     }
 
-    // Check access permissions
-    if (role !== "president" && student.schoolId.toString() !== userSchoolId) {
-      res.status(403).json({ message: "Access denied" });
+    // Check access permissions - only president and director can toggle status
+    if (role === "president") {
+      // President can access all students
+    } else if (role === "director" && student.schoolId.toString() === userSchoolId) {
+      // Director can only access students in their school
+    } else {
+      res.status(403).json({ message: "Access denied - only presidents and directors can manage student status" });
       return;
     }
 
