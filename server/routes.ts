@@ -8,6 +8,7 @@ import * as authController from "./controllers/auth";
 import * as studentsController from "./controllers/students";
 import * as schoolsController from "./controllers/schools";
 import * as teachersController from "./controllers/teachers";
+import * as groupsController from "./controllers/groups";
 import * as usersController from "./controllers/users";
 import * as attendanceController from "./controllers/attendance";
 import * as paymentsController from "./controllers/payments";
@@ -61,6 +62,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/teachers", authenticateToken, requireRole(["president", "director"]), teachersController.createTeacher);
   app.put("/api/teachers/:id", authenticateToken, requireRole(["president", "director"]), teachersController.updateTeacher);
   app.delete("/api/teachers/:id", authenticateToken, requireRole(["president", "director"]), teachersController.deleteTeacher);
+
+  // Group routes
+  app.get("/api/groups", authenticateToken, requireRole(["president", "director", "teacher"]), groupsController.getGroups);
+  app.get("/api/groups/:id", authenticateToken, requireRole(["president", "director", "teacher"]), groupsController.getGroup);
+  app.post("/api/groups", authenticateToken, requireRole(["president", "director", "teacher"]), groupsController.createGroup);
+  app.put("/api/groups/:id", authenticateToken, requireRole(["president", "director", "teacher"]), groupsController.updateGroup);
+  app.delete("/api/groups/:id", authenticateToken, requireRole(["president", "director", "teacher"]), groupsController.deleteGroup);
 
   // Attendance routes
   app.get("/api/attendance", authenticateToken, attendanceController.getAttendance);

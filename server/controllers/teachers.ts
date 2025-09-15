@@ -183,7 +183,7 @@ export const createTeacher = async (req: AuthenticatedRequest, res: Response): P
       .populate("schoolId", "name location");
 
     res.status(201).json(populatedTeacher);
-  } catch (error) {
+  } catch (error: any) {
     console.error("Create teacher error:", error);
     if (error.name === "ZodError") {
       res.status(400).json({ message: "Validation error", errors: error.errors });
@@ -232,7 +232,7 @@ export const updateTeacher = async (req: AuthenticatedRequest, res: Response): P
     .populate("schoolId", "name location");
 
     res.json(updatedTeacher);
-  } catch (error) {
+  } catch (error: any) {
     console.error("Update teacher error:", error);
     if (error.name === "ZodError") {
       res.status(400).json({ message: "Validation error", errors: error.errors });

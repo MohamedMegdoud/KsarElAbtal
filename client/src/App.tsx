@@ -13,6 +13,7 @@ import StudentsPage from "@/pages/students";
 import SchoolsPage from "@/pages/schools";
 import TeachersPage from "@/pages/teachers";
 import UsersPage from "@/pages/users";
+import GroupsPage from "@/pages/groups";
 import AttendancePage from "@/pages/attendance";
 import PaymentsPage from "@/pages/payments";
 import ProgressPage from "@/pages/progress";
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/schools" component={SchoolsPage} />
       <Route path="/teachers" component={TeachersPage} />
       <Route path="/users" component={UsersPage} />
+      <Route path="/groups" component={GroupsPage} />
       <Route path="/attendance" component={AttendancePage} />
       <Route path="/payments" component={PaymentsPage} />
       <Route path="/progress" component={ProgressPage} />

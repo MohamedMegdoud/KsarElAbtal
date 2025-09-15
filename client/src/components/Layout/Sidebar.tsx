@@ -6,6 +6,7 @@ import {
   School,
   Users,
   GraduationCap,
+  UsersRound,
   BookOpen,
   ClipboardList,
   CreditCard,
@@ -44,6 +45,12 @@ const navigation = [
     href: "/users",
     icon: UserCog,
     roles: ["president", "director"],
+  },
+  {
+    name: "المجموعات",
+    href: "/groups",
+    icon: UsersRound,
+    roles: ["president", "director", "teacher"],
   },
   {
     name: "تقدم القرآن",

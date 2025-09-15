@@ -47,8 +47,8 @@ export const AddTeacherModal = ({
   const form = useForm<InsertTeacher>({
     resolver: zodResolver(insertTeacherSchema),
     defaultValues: {
-      userId: "",
-      schoolId: "",
+      userId: undefined,
+      schoolId: undefined,
     },
   });
 

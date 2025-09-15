@@ -74,8 +74,8 @@ export type Student = InsertStudent & {
 
 // Teacher Types
 export const insertTeacherSchema = z.object({
-  userId: z.string(),
-  schoolId: z.string(),
+  userId: z.string().min(1, "يجب اختيار المعلم"),
+  schoolId: z.string().min(1, "يجب اختيار المدرسة"),
 });
 
 export type InsertTeacher = z.infer<typeof insertTeacherSchema>;
