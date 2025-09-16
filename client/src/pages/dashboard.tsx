@@ -20,7 +20,7 @@ export default function DashboardPage() {
     queryKey: ["/api/dashboard/stats"],
   });
 
-  const overview = dashboardStats?.overview || {};
+  const overview = (dashboardStats as any)?.overview || {};
 
   const getMetrics = () => {
     const baseMetrics = [
@@ -61,11 +61,13 @@ export default function DashboardPage() {
           title: "المعلمون",
           value: overview.totalTeachers || 0,
           icon: GraduationCap,
+          trend: { value: "+3%", isPositive: true },
         },
         {
           title: "المجموعات",
           value: overview.totalGroups || 0,
           icon: School,
+          trend: { value: "+8%", isPositive: true },
         },
       ];
     } else if (user?.role === "teacher") {
@@ -74,6 +76,7 @@ export default function DashboardPage() {
           title: "المجموعات",
           value: overview.totalGroups || 0,
           icon: School,
+          trend: { value: "+10%", isPositive: true },
         },
         ...baseMetrics,
       ];
