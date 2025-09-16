@@ -57,10 +57,10 @@ export const PaymentForm = () => {
     },
   });
 
-  // Get schools
+  // Get schools - Teachers also need schools for fee calculation
   const { data: schools } = useQuery<School[]>({
     queryKey: ["/api/schools"],
-    enabled: user?.role === "president" || user?.role === "director",
+    enabled: user?.role === "president" || user?.role === "director" || user?.role === "teacher",
   });
 
   // Get students based on selected school

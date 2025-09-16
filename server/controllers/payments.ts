@@ -98,13 +98,13 @@ export const createPayment = async (req: AuthenticatedRequest, res: Response): P
     const validatedData = insertPaymentSchema.parse(req.body);
 
     // Validate student exists and check access
-    const student = await Student.findById(validatedData.studentId).populate("schoolId");
+    const student = await Student.findById(validatedData.studentId);
     if (!student) {
       res.status(400).json({ message: "Invalid student ID" });
       return;
     }
 
-    // Check school access
+    // Check school access (compare raw schoolId, not populated)
     if (role !== "president" && student.schoolId.toString() !== userSchoolId) {
       res.status(403).json({ message: "Access denied to this student" });
       return;
