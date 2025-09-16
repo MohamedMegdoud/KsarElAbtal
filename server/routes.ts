@@ -14,6 +14,7 @@ import * as attendanceController from "./controllers/attendance";
 import * as paymentsController from "./controllers/payments";
 import * as progressController from "./controllers/progress";
 import * as dashboardController from "./controllers/dashboard";
+import * as reportsController from "./controllers/reports";
 
 // Import middleware
 import { authenticateToken } from "./middleware/auth";
@@ -92,6 +93,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/progress/:id", authenticateToken, requireRole(["president", "teacher"]), progressController.deleteProgressLog);
   app.get("/api/progress/stats", authenticateToken, progressController.getProgressStats);
   app.get("/api/surahs", authenticateToken, progressController.getSurahs);
+
+  // Reports routes
+  app.get("/api/reports/schools", authenticateToken, reportsController.getSchoolReports);
+  app.get("/api/reports/students", authenticateToken, reportsController.getStudentProgressReport);
+  app.get("/api/reports/financial", authenticateToken, reportsController.getFinancialReport);
+  app.get("/api/reports/attendance", authenticateToken, reportsController.getAttendanceReport);
 
   // Object storage routes for file uploads
   app.get("/objects/:objectPath(*)", authenticateToken, async (req, res) => {
