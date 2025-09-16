@@ -276,28 +276,31 @@ export const PaymentHistory = () => {
             </div>
           ) : filteredPayments && filteredPayments.length > 0 ? (
             <div className="space-y-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="text-right">رقم الإيصال</TableHead>
-                    <TableHead className="text-right">الطالب</TableHead>
-                    <TableHead className="text-right">المبلغ</TableHead>
-                    <TableHead className="text-right">الطريقة</TableHead>
-                    <TableHead className="text-right">النوع</TableHead>
-                    <TableHead className="text-right">الحالة</TableHead>
-                    <TableHead className="text-right">التاريخ</TableHead>
-                    <TableHead className="text-right">الإجراءات</TableHead>
-                  </TableRow>
-                </TableHeader>
+              <div className="-mx-4 sm:mx-0 overflow-x-auto">
+                <Table className="min-w-[720px] sm:min-w-0">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-right">رقم الإيصال</TableHead>
+                      <TableHead className="text-right">الطالب</TableHead>
+                      <TableHead className="text-right">المبلغ</TableHead>
+                      <TableHead className="text-right hidden sm:table-cell">الطريقة</TableHead>
+                      <TableHead className="text-right hidden md:table-cell">النوع</TableHead>
+                      <TableHead className="text-right">الحالة</TableHead>
+                      <TableHead className="text-right hidden lg:table-cell">التاريخ</TableHead>
+                      <TableHead className="text-right">الإجراءات</TableHead>
+                    </TableRow>
+                  </TableHeader>
                 <TableBody>
                   {filteredPayments.map((payment, index) => (
                     <TableRow key={payment.id} data-testid={`payment-row-${index}`}>
                       <TableCell>
+                        <div className="sm:hidden text-xs text-muted-foreground mb-1">رقم الإيصال</div>
                         <div className="font-medium">
                           {payment.receiptNumber}
                         </div>
                       </TableCell>
                       <TableCell>
+                        <div className="sm:hidden text-xs text-muted-foreground mb-1">الطالب</div>
                         <div>
                           <div className="font-medium">
                             {payment.studentId.firstName} {payment.studentId.lastName}
@@ -308,26 +311,31 @@ export const PaymentHistory = () => {
                         </div>
                       </TableCell>
                       <TableCell>
+                        <div className="sm:hidden text-xs text-muted-foreground mb-1">المبلغ</div>
                         <div className="font-medium">
                           {payment.amount.toLocaleString()} دج
                         </div>
+                        <div className="sm:hidden text-sm text-muted-foreground">
+                          {methodLabels[payment.method]} | {subscriptionLabels[payment.subscriptionType]}
+                        </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden sm:table-cell">
                         <span className="text-sm">
                           {methodLabels[payment.method]}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden md:table-cell">
                         <span className="text-sm">
                           {subscriptionLabels[payment.subscriptionType]}
                         </span>
                       </TableCell>
                       <TableCell>
+                        <div className="sm:hidden text-xs text-muted-foreground mb-1">الحالة</div>
                         <Badge variant={statusColors[payment.status]}>
                           {statusLabels[payment.status]}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden lg:table-cell">
                         <div className="text-sm">
                           {format(new Date(payment.date), "dd/MM/yyyy", { locale: ar })}
                         </div>
@@ -350,7 +358,8 @@ export const PaymentHistory = () => {
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+                </Table>
+              </div>
 
               {/* Pagination */}
               {paymentData && paymentData.totalPages > 1 && (

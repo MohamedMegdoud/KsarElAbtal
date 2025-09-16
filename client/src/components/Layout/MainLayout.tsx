@@ -25,11 +25,11 @@ export const MainLayout = ({ children, title, description }: MainLayoutProps) =>
   }
 
   return (
-    <div className="flex min-h-screen" data-testid="main-layout">
+    <div className="min-h-screen grid md:grid-cols-[16rem_1fr]" data-testid="main-layout">
       <Sidebar />
-      <main className="flex-1 overflow-x-hidden">
+      <main className="overflow-x-hidden">
         <Header title={title} description={description} />
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-6">{children}</div>
       </main>
     </div>
   );

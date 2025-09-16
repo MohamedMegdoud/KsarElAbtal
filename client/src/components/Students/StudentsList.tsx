@@ -183,17 +183,17 @@ export const StudentsList = () => {
           </div>
 
           {/* Students Table */}
-          <div className="overflow-x-auto">
-            <Table>
+          <div className="-mx-4 sm:mx-0 overflow-x-auto">
+            <Table className="min-w-[720px] sm:min-w-0">
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-right">رقم الطالب</TableHead>
                   <TableHead className="text-right">الاسم</TableHead>
-                  <TableHead className="text-right">اسم الأب</TableHead>
-                  <TableHead className="text-right">المدرسة</TableHead>
-                  <TableHead className="text-right">المستوى</TableHead>
+                  <TableHead className="text-right hidden sm:table-cell">اسم الأب</TableHead>
+                  <TableHead className="text-right hidden md:table-cell">المدرسة</TableHead>
+                  <TableHead className="text-right hidden lg:table-cell">المستوى</TableHead>
                   <TableHead className="text-right">الحالة</TableHead>
-                  <TableHead className="text-right">تاريخ التسجيل</TableHead>
+                  <TableHead className="text-right hidden sm:table-cell">تاريخ التسجيل</TableHead>
                   {canManageStudents && <TableHead className="text-right">الإجراءات</TableHead>}
                 </TableRow>
               </TableHeader>
@@ -211,18 +211,26 @@ export const StudentsList = () => {
                   students.map((student: any) => (
                     <TableRow key={student.id} data-testid={`student-row-${student.id}`}>
                       <TableCell className="font-medium" data-testid="student-id">
+                        <div className="sm:hidden text-xs text-muted-foreground mb-1">رقم الطالب</div>
                         {student.studentId}
                       </TableCell>
                       <TableCell data-testid="student-name">
-                        {student.firstName} {student.lastName}
+                        <div className="sm:hidden text-xs text-muted-foreground mb-1">الاسم</div>
+                        <div className="font-medium">{student.firstName} {student.lastName}</div>
+                        <div className="sm:hidden text-sm text-muted-foreground mt-1">
+                          {student.fatherName && `والد: ${student.fatherName}`}
+                        </div>
+                        <div className="md:hidden text-sm text-muted-foreground">
+                          {student.schoolId?.name || "غير محدد"}
+                        </div>
                       </TableCell>
-                      <TableCell data-testid="father-name">
+                      <TableCell className="hidden sm:table-cell" data-testid="father-name">
                         {student.fatherName}
                       </TableCell>
-                      <TableCell data-testid="school-name">
+                      <TableCell className="hidden md:table-cell" data-testid="school-name">
                         {student.schoolId?.name || "غير محدد"}
                       </TableCell>
-                      <TableCell data-testid="grade-level">
+                      <TableCell className="hidden lg:table-cell" data-testid="grade-level">
                         {student.gradeLevel === "primary" && "ابتدائي"}
                         {student.gradeLevel === "middle" && "متوسط"}
                         {student.gradeLevel === "secondary" && "ثانوي"}
@@ -230,9 +238,10 @@ export const StudentsList = () => {
                         {student.gradeLevel === "pre-school" && "ما قبل المدرسة"}
                       </TableCell>
                       <TableCell>
+                        <div className="sm:hidden text-xs text-muted-foreground mb-1">الحالة</div>
                         {getStatusBadge(student.status)}
                       </TableCell>
-                      <TableCell data-testid="created-date">
+                      <TableCell className="hidden sm:table-cell" data-testid="created-date">
                         {new Date(student.createdAt).toLocaleDateString("ar-DZ")}
                       </TableCell>
                       {canManageStudents && (
@@ -242,7 +251,7 @@ export const StudentsList = () => {
                               <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className="h-8 w-8 p-0"
+                                className="h-11 w-11 p-0 sm:h-8 sm:w-8"
                                 data-testid={`actions-${student.id}`}
                               >
                                 <MoreHorizontal className="h-4 w-4" />

@@ -54,7 +54,8 @@ export const ProgressManagement = () => {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 md:grid-cols-3" data-testid="progress-tabs">
+            <div className="overflow-x-auto whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
+              <TabsList className="inline-flex h-11 sm:h-10 w-full min-w-max sm:grid sm:grid-cols-2 md:grid-cols-3" data-testid="progress-tabs">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -69,7 +70,8 @@ export const ProgressManagement = () => {
                   </TabsTrigger>
                 );
               })}
-            </TabsList>
+              </TabsList>
+            </div>
 
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="mt-6">
